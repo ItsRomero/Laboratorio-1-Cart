@@ -151,27 +151,3 @@ Relaciones:
   "productId": 1,
   "quantity": 2
 }
-
-### Estructura del proyecto
-
-```text
-src/main/java
- ├── controller
- ├── service
- ├── repository
- ├── entity
- ├── dto
- └── config
-
-## Configuración
-
-### application.properties
-
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/cartdb
-spring.datasource.username=root
-spring.datasource.password=tu_password
-
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.format_sql=true
