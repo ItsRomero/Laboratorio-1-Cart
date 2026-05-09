@@ -1,0 +1,200 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sistema de Carrito de Compras - Arquitectura Completa
+
+' =========================================================
+' CONTROLLER LAYER
+' =========================================================
+package "Controller Layer" {
+
+    class CartController {
+        +createCart() : CartDTO
+        +addProduct(request : AddProductRequestDTO) : CartDTO
+        +removeProduct(cartId : Long, productId : Long) : CartDTO
+        +getTotal(cartId : Long) : double
+    }
+
+    class ProductController {
+        +createProduct(productDTO : ProductDTO) : ProductDTO
+        +getProducts() : List<ProductDTO>
+    }
+}
+
+' =========================================================
+' SERVICE LAYER
+' =========================================================
+package "Service Layer" {
+
+    class CartService {
+        +createCart() : Cart
+        +addProduct(cartId : Long, productId : Long, quantity : int) : Cart
+        +removeProduct(cartId : Long, productId : Long) : Cart
+        +getTotal(cartId : Long) : double
+        -findItem(cart : Cart, productId : Long) : CartItem
+    }
+
+    class ProductService {
+        +createProduct(product : Product) : Product
+        +getProducts() : List<Product>
+    }
+}
+
+' =========================================================
+' DTO LAYER
+' =========================================================
+package "DTO Layer" {
+
+    class AddProductRequestDTO {
+        -productId : Long
+        -quantity : int
+    }
+
+    class CartDTO {
+        -cartId : Long
+        -status : String
+        -items : List<CartItemDTO>
+    }
+
+    class CartItemDTO {
+        -productId : Long
+        -productName : String
+        -quantity : int
+        -price : double
+    }
+
+    class ProductDTO {
+        -name : String
+        -price : double
+        -stock : int
+    }
+}
+
+' =========================================================
+' ENTITY LAYER
+' =========================================================
+package "Entity Layer" {
+
+    class Cart {
+        -id : Long
+        -status : String
+        -items : List<CartItem>
+    }
+
+    class CartItem {
+        -id : Long
+        -quantity : int
+        -price : double
+    }
+
+    class Product {
+        -id : Long
+        -name : String
+        -price : double
+        -stock : int
+    }
+}
+
+' =========================================================
+' REPOSITORY LAYER
+' =========================================================
+package "Repository Layer" {
+
+    interface CartRepository
+    interface CartItemRepository
+    interface ProductRepository
+}
+
+' =========================================================
+' EXCEPTION LAYER
+' =========================================================
+package "Exception Layer" {
+
+    class CartNotFoundException
+    class ProductNotFoundException
+
+    class GlobalExceptionHandler {
+        +handleCartNotFound()
+        +handleProductNotFound()
+        +handleIllegalArgument()
+        +handleRuntimeException()
+    }
+}
+
+' =========================================================
+' MAPPER LAYER
+' =========================================================
+package "Mapper Layer" {
+
+    class CartMapper {
+        +toDTO(cart : Cart) : CartDTO
+        +toItemDTO(item : CartItem) : CartItemDTO
+    }
+}
+
+' =========================================================
+' SPRING BOOT CORE
+' =========================================================
+package "Spring Boot Core" {
+
+    class CartApplication {
+        +main(args : String[])
+    }
+
+    class ServletInitializer
+
+    class Master
+}
+
+' =========================================================
+' RELACIONES PRINCIPALES (FLUJO ARQUITECTURA)
+' =========================================================
+
+' Controllers → Services
+CartController --> CartService
+ProductController --> ProductService
+
+' Controllers → DTOs
+CartController --> AddProductRequestDTO
+CartController --> CartDTO
+CartController --> CartItemDTO
+ProductController --> ProductDTO
+
+' Services → Repositories
+CartService --> CartRepository
+CartService --> ProductRepository
+CartService --> CartItemRepository
+
+ProductService --> ProductRepository
+
+' Services → Entities
+CartService --> Cart
+CartService --> CartItem
+CartService --> Product
+
+ProductService --> Product
+
+' Services → Mapper
+CartService --> CartMapper
+CartMapper --> CartDTO
+CartMapper --> CartItemDTO
+
+' Entity relationships
+Cart "1" --> "*" CartItem
+CartItem "*" --> "1" Product
+
+' Exceptions usage
+CartService ..> CartNotFoundException
+CartService ..> ProductNotFoundException
+
+GlobalExceptionHandler ..> CartNotFoundException
+GlobalExceptionHandler ..> ProductNotFoundException
+
+' Core Spring Boot
+CartApplication --> CartController
+CartApplication --> ProductController
+
+@enduml
