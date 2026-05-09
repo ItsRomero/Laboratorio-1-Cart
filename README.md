@@ -17,7 +17,7 @@ La arquitectura es monolítica estructurada en capas, siguiendo buenas práctica
 - Spring Boot 4.0.6  
 - Spring Data JPA  
 - MySQL  
-- Maven  
+- Gradle (Groovy)
 - Arquitectura monolítica  
 - API REST  
 
